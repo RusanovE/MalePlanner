@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<title>Мій Планувальник Харчування</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<header class="app-header">
+	<div class="app-brand">Мій Планувальник Харчування</div>
+	<div class="nav-actions">
+		<a class="btn btn-soft" th:href="@{/login}">Увійти</a>
+		<a class="btn btn-primary" th:href="@{/register}">Зареєструватися</a>
+	</div>
+</header>
+<main class="container">
+	<section class="hero-card">
+		<div>
+			<h1>Плануй раціон на тиждень без хаосу</h1>
+			<p class="muted-text">Зберігай улюблені рецепти, розкладай по сніданках, обідах і вечерях, а "Кнопка-магія" збере інгредієнти в єдиний список покупок.</p>
+		</div>
+		<div class="cta-group">
+			<a class="btn btn-primary" th:href="@{/register}">Почати безкоштовно</a>
+			<a class="btn btn-soft" th:href="@{/login}">У мене вже є акаунт</a>
+		</div>
+	</section>
+
+	<section class="card-grid">
+		<div class="card">
+			<h3>Прості рецепти</h3>
+			<p class="muted-text">Зберігай назву, опис і інгредієнти — нічого зайвого, все під рукою.</p>
+		</div>
+		<div class="card">
+			<h3>Планування на тиждень</h3>
+			<p class="muted-text">Розподіляй рецепти по календарю: сніданок, обід, вечеря для кожного дня.</p>
+		</div>
+		<div class="card">
+			<h3>"Кнопка-магія"</h3>
+			<p class="muted-text">Автоматично збери інгредієнти в єдиний список покупок, щоб закупитися за один раз.</p>
+		</div>
+	</section>
+
+	<section class="card spaced">
+		<h3>Для адміністраторів</h3>
+		<p class="muted-text">Статистика системи: кількість рецептів, активні користувачі та інші метрики — завжди під контролем.</p>
+		<p class="muted-text">Після входу ти потрапиш на головну сторінку із функціоналом планувальника.</p>
+		<a class="btn btn-soft" th:href="@{/app}">Переглянути демо-інтерфейс</a>
+	</section>
+</main>
+</body>
+</html>
+
+

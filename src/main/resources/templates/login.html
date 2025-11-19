@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<title>Вхід | Мій Планувальник Харчування</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" th:href="@{/css/styles.css}">
+	<script>
+		function fillDemo() {
+			document.getElementById('username').value = 'demo';
+			document.getElementById('password').value = 'password';
+		}
+	</script>
+</head>
+<body>
+<div class="form-card">
+	<h2>Вхід</h2>
+	<p class="muted-text">Повернися до планування своїх прийомів їжі.</p>
+
+	<div class="alert alert-error" th:if="${param.error}">Невірний логін або пароль.</div>
+	<div class="alert alert-info" th:if="${param.logout}">Ви вийшли з акаунту.</div>
+	<div class="alert alert-success" th:if="${param.registered}">Реєстрація успішна! Увійдіть своїм логіном і паролем.</div>
+
+	<form th:action="@{/login}" method="post">
+		<div class="form-field">
+			<label for="username">Логін</label>
+			<input class="input-control" type="text" id="username" name="username" required autocomplete="username">
+		</div>
+		<div class="form-field">
+			<label for="password">Пароль</label>
+			<input class="input-control" type="password" id="password" name="password" required autocomplete="current-password">
+		</div>
+		<div class="form-actions justify-between">
+			<button class="btn btn-primary" type="submit">Увійти</button>
+			<button class="btn btn-soft" type="button" onclick="fillDemo()">Заповнити демо-дані</button>
+		</div>
+	</form>
+
+	<div class="form-actions justify-center mt-16">
+		<a class="btn btn-secondary" th:href="@{/register}">Створити новий акаунт</a>
+	</div>
+</div>
+</body>
+</html>
+
+

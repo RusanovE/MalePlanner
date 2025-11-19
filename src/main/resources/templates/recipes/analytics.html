@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<title>Аналітика рецептів</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<style>
+		body { font-family: Arial, sans-serif; margin:0; padding:0; background:#f7fafc; }
+		header { padding:16px 24px; background:#2d3748; color:#fff; display:flex; justify-content:space-between; align-items:center;}
+		main { padding:24px; max-width:1000px; margin:0 auto; background:#fff; min-height:calc(100vh - 64px); }
+		.cards { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin-top:16px; }
+		.card { border:1px solid #e2e8f0; border-radius:8px; padding:16px; background:#fff; }
+		.card h3 { margin:0 0 8px 0; }
+		.card span { font-size:1.8em; font-weight:bold; color:#3182ce; }
+		table { width:100%; border-collapse:collapse; margin-top:24px; }
+		th, td { padding:10px; border-bottom:1px solid #e2e8f0; text-align:left; }
+	</style>
+</head>
+<body>
+<header>
+	<strong>Аналітика рецептів</strong>
+	<nav>
+		<a th:href="@{/recipes}" style="color:#fff;">До рецептів</a>
+		<a th:href="@{/app}" style="color:#fff; margin-left:12px;">На головну</a>
+	</nav>
+</header>
+<main>
+	<section class="cards">
+		<div class="card">
+			<h3>Всього рецептів</h3>
+			<span th:text="${stats.totalRecipes}">0</span>
+		</div>
+		<div class="card">
+			<h3>Інгредієнтів у базі</h3>
+			<span th:text="${stats.totalIngredients}">0</span>
+		</div>
+		<div class="card">
+			<h3>Середня кількість інгредієнтів</h3>
+			<span th:text="${#numbers.formatDecimal(stats.avgIngredientsPerRecipe, 1, 1)}">0.0</span>
+		</div>
+	</section>
+
+	<section th:if="${!recentRecipes.isEmpty()}">
+		<h3 style="margin-top:32px;">Останні рецепти</h3>
+		<table>
+			<thead>
+			<tr>
+				<th>Назва</th>
+				<th>Опис</th>
+				<th>Додано</th>
+				<th></th>
+			</tr>
+			</thead>
+			<tbody>
+			<tr th:each="recipe : ${recentRecipes}">
+				<td th:text="${recipe.name}">Назва</td>
+				<td th:text="${recipe.description}">Опис</td>
+				<td th:text="${#temporals.format(recipe.createdAt, 'dd MMM yyyy HH:mm')}">Дата</td>
+				<td><a th:href="@{|/recipes/${recipe.id}|}">Перейти</a></td>
+			</tr>
+			</tbody>
+		</table>
+	</section>
+</main>
+</body>
+</html>
+
+

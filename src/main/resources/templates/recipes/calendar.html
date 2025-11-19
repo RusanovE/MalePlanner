@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<title>Календар | Мій Планувальник Харчування</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" th:href="@{/css/styles.css}">
+	<style>
+		.calendar-layout {
+			display: flex;
+			height: calc(100vh - 80px);
+			overflow: hidden;
+		}
+
+		.recipes-sidebar {
+			width: 280px;
+			background: var(--color-surface);
+			border-right: 1px solid var(--color-border);
+			overflow-y: auto;
+			padding: 20px;
+			flex-shrink: 0;
+		}
+
+		.recipes-sidebar h3 {
+			margin: 0 0 16px 0;
+			font-size: 18px;
+			color: var(--color-text);
+		}
+
+		.recipe-item {
+			background: #f7fafc;
+			border: 1px solid var(--color-border);
+			border-radius: 10px;
+			padding: 12px;
+			margin-bottom: 10px;
+			cursor: grab;
+			transition: all 0.2s ease;
+			user-select: none;
+		}
+
+		.recipe-item:hover {
+			background: #edf2f7;
+			border-color: var(--color-primary);
+			transform: translateY(-2px);
+			box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+		}
+
+		.recipe-item:active {
+			cursor: grabbing;
+		}
+
+		.recipe-item.dragging {
+			opacity: 0.5;
+		}
+
+		.recipe-item-name {
+			font-weight: 600;
+			font-size: 14px;
+			color: var(--color-text);
+			margin-bottom: 4px;
+		}
+
+		.recipe-item-desc {
+			font-size: 12px;
+			color: var(--color-muted);
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		.calendar-main {
+			flex: 1;
+			overflow-y: auto;
+			padding: 24px;
+			background: var(--color-bg);
+		}
+
+		.calendar-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 24px;
+		}
+
+		.calendar-header h2 {
+			margin: 0;
+			font-size: 24px;
+		}
+
+		.week-navigation {
+			display: flex;
+			gap: 12px;
+			align-items: center;
+		}
+
+		.calendar-grid {
+			display: grid;
+			grid-template-columns: repeat(7, 1fr);
+			gap: 16px;
+		}
+
+		.day-cell {
+			background: var(--color-surface);
+			border: 2px solid var(--color-border);
+			border-radius: 12px;
+			padding: 12px;
+			min-height: 400px;
+			display: flex;
+			flex-direction: column;
+			transition: all 0.2s ease;
+		}
+
+		.day-cell.drag-over {
+			border-color: var(--color-primary);
+			background: rgba(49, 130, 206, 0.05);
+		}
+
+		.day-header {
+			font-weight: 600;
+			font-size: 14px;
+			color: var(--color-text);
+			margin-bottom: 8px;
+			padding-bottom: 8px;
+			border-bottom: 1px solid var(--color-border);
+		}
+
+		.day-date {
+			font-size: 12px;
+			color: var(--color-muted);
+			margin-top: 4px;
+		}
+
+		.meal-section {
+			margin-top: 12px;
+		}
+
+		.meal-section-title {
+			font-size: 11px;
+			font-weight: 600;
+			color: var(--color-muted);
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+			margin-bottom: 6px;
+		}
+
+		.meal-drop-zone {
+			min-height: 60px;
+			border: 2px dashed var(--color-border);
+			border-radius: 8px;
+			padding: 8px;
+			margin-bottom: 12px;
+			transition: all 0.2s ease;
+		}
+
+		.meal-drop-zone.drag-over {
+			border-color: var(--color-primary);
+			background: rgba(49, 130, 206, 0.08);
+		}
+
+		.meal-drop-zone.empty {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			color: var(--color-muted);
+			font-size: 11px;
+		}
+
+		.meal-plan-item {
+			background: var(--color-primary);
+			color: #fff;
+			border-radius: 6px;
+			padding: 8px 10px;
+			margin-bottom: 6px;
+			font-size: 12px;
+			font-weight: 500;
+			cursor: pointer;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			transition: all 0.2s ease;
+		}
+
+		.meal-plan-item:hover {
+			background: var(--color-primary-dark);
+		}
+
+		.meal-plan-item .delete-btn {
+			background: rgba(255, 255, 255, 0.2);
+			border: none;
+			color: #fff;
+			border-radius: 4px;
+			width: 20px;
+			height: 20px;
+			cursor: pointer;
+			font-size: 14px;
+			line-height: 1;
+			padding: 0;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+
+		.meal-plan-item .delete-btn:hover {
+			background: rgba(255, 255, 255, 0.3);
+		}
+
+		.empty-state {
+			text-align: center;
+			color: var(--color-muted);
+			font-size: 13px;
+			padding: 20px;
+		}
+
+		@media (max-width: 1200px) {
+			.calendar-grid {
+				grid-template-columns: repeat(3, 1fr);
+			}
+		}
+
+		@media (max-width: 768px) {
+			.calendar-layout {
+				flex-direction: column;
+				height: auto;
+			}
+
+			.recipes-sidebar {
+				width: 100%;
+				max-height: 200px;
+				border-right: none;
+				border-bottom: 1px solid var(--color-border);
+			}
+
+			.calendar-grid {
+				grid-template-columns: 1fr;
+			}
+		}
+	</style>
+</head>
+<body>
+<header class="app-header">
+	<div class="app-brand">Календар планування</div>
+	<div class="nav-actions">
+		<a class="btn btn-soft" th:href="@{/app}">До головної</a>
+		<a class="btn btn-soft" th:href="@{/recipes}">Мої рецепти</a>
+		<a class="btn btn-primary" th:href="@{/recipes/shopping-list}">✨ Список покупок</a>
+		<form th:action="@{/logout}" method="post" class="inline">
+			<button class="btn btn-outline" type="submit">Вийти</button>
+		</form>
+	</div>
+</header>
+
+<div class="calendar-layout">
+	<div class="recipes-sidebar">
+		<h3>Мої рецепти</h3>
+		<div th:if="${recipes == null or recipes.isEmpty()}" class="empty-state">
+			<p>Немає рецептів</p>
+			<a class="btn btn-primary" th:href="@{/recipes/new}" style="margin-top: 12px; display: inline-block;">Створити рецепт</a>
+		</div>
+		<div th:each="recipe : ${recipes}" 
+		     class="recipe-item" 
+		     draggable="true"
+		     th:attr="data-recipe-id=${recipe.id}">
+			<div class="recipe-item-name" th:text="${recipe.name}">Назва рецепта</div>
+			<div class="recipe-item-desc" th:text="${recipe.description ?: 'Без опису'}">Опис</div>
+		</div>
+	</div>
+
+	<div class="calendar-main">
+		<div class="calendar-header">
+			<h2>Тиждень</h2>
+			<div class="week-navigation">
+				<button class="btn btn-soft" onclick="changeWeek(-1)">← Попередній</button>
+				<span id="week-range" style="padding: 0 16px; font-weight: 600;"></span>
+				<button class="btn btn-soft" onclick="changeWeek(1)">Наступний →</button>
+				<button class="btn btn-primary" onclick="goToCurrentWeek()">Сьогодні</button>
+			</div>
+		</div>
+
+		<div class="calendar-grid" id="calendar-grid">
+			<div th:each="day : ${weekDays}"
+			     class="day-cell"
+			     th:attr="data-date=${day.toString()}">
+				<div class="day-header">
+					<div th:text="${#temporals.format(day, 'EEEE')}">Понеділок</div>
+					<div class="day-date" th:text="${#temporals.format(day, 'd MMM')}">1 січ</div>
+				</div>
+				
+				<div class="meal-section">
+					<div class="meal-section-title">Сніданок</div>
+					<div class="meal-drop-zone empty" 
+					     data-meal-type="BREAKFAST"
+					     th:attr="data-date=${day.toString()}">
+						<span>Перетягніть рецепт</span>
+					</div>
+				</div>
+
+				<div class="meal-section">
+					<div class="meal-section-title">Обід</div>
+					<div class="meal-drop-zone empty" 
+					     data-meal-type="LUNCH"
+					     th:attr="data-date=${day.toString()}">
+						<span>Перетягніть рецепт</span>
+					</div>
+				</div>
+
+				<div class="meal-section">
+					<div class="meal-section-title">Вечеря</div>
+					<div class="meal-drop-zone empty" 
+					     data-meal-type="DINNER"
+					     th:attr="data-date=${day.toString()}">
+						<span>Перетягніть рецепт</span>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script th:inline="javascript">
+	/*<![CDATA[*/
+	const weekStartStr = /*[[${weekStart.toString()}]]*/ '';
+	const mealPlans = /*[[${mealPlans}]]*/ [];
+	/*]]>*/
+
+	let currentWeekStart = weekStartStr ? new Date(weekStartStr + 'T00:00:00') : getMonday(new Date());
+
+	function getMonday(date) {
+		const d = new Date(date);
+		const day = d.getDay();
+		const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+		return new Date(d.setDate(diff));
+	}
+
+	function formatDate(date) {
+		return date.toISOString().split('T')[0];
+	}
+
+	function formatWeekRange(start) {
+		const end = new Date(start);
+		end.setDate(start.getDate() + 6);
+		const options = { day: 'numeric', month: 'long' };
+		return start.toLocaleDateString('uk-UA', options) + ' - ' + end.toLocaleDateString('uk-UA', options);
+	}
+
+	function updateWeekRange() {
+		document.getElementById('week-range').textContent = formatWeekRange(currentWeekStart);
+	}
+
+	function changeWeek(delta) {
+		currentWeekStart = new Date(currentWeekStart);
+		currentWeekStart.setDate(currentWeekStart.getDate() + (delta * 7));
+		loadWeek();
+	}
+
+	function goToCurrentWeek() {
+		currentWeekStart = getMonday(new Date());
+		loadWeek();
+	}
+
+	function loadWeek() {
+		window.location.href = '/recipes/calendar?weekStart=' + formatDate(currentWeekStart);
+	}
+
+	// Инициализация календаря с meal plans
+	function initializeMealPlans() {
+		mealPlans.forEach(plan => {
+			const dateStr = plan.date;
+			const mealType = plan.mealType;
+			const dropZone = document.querySelector(
+				`.meal-drop-zone[data-date="${dateStr}"][data-meal-type="${mealType}"]`
+			);
+			if (dropZone) {
+				addMealPlanItem(dropZone, plan.id, plan.recipeName);
+			}
+		});
+	}
+
+	function addMealPlanItem(dropZone, mealPlanId, recipeName) {
+		dropZone.classList.remove('empty');
+		const item = document.createElement('div');
+		item.className = 'meal-plan-item';
+		item.setAttribute('data-meal-plan-id', mealPlanId);
+		item.innerHTML = `
+			<span>${recipeName}</span>
+			<button class="delete-btn" onclick="deleteMealPlan(${mealPlanId}, this)">×</button>
+		`;
+		dropZone.appendChild(item);
+	}
+
+	// Drag and Drop
+	let draggedElement = null;
+
+	document.querySelectorAll('.recipe-item').forEach(item => {
+		item.addEventListener('dragstart', function(e) {
+			draggedElement = this;
+			this.classList.add('dragging');
+			e.dataTransfer.effectAllowed = 'move';
+			e.dataTransfer.setData('text/plain', this.getAttribute('data-recipe-id'));
+		});
+
+		item.addEventListener('dragend', function() {
+			this.classList.remove('dragging');
+		});
+	});
+
+	document.querySelectorAll('.meal-drop-zone').forEach(zone => {
+		zone.addEventListener('dragover', function(e) {
+			e.preventDefault();
+			e.dataTransfer.dropEffect = 'move';
+			this.classList.add('drag-over');
+		});
+
+		zone.addEventListener('dragleave', function() {
+			this.classList.remove('drag-over');
+		});
+
+		zone.addEventListener('drop', function(e) {
+			e.preventDefault();
+			this.classList.remove('drag-over');
+			
+			if (draggedElement) {
+				const recipeId = draggedElement.getAttribute('data-recipe-id');
+				const date = this.getAttribute('data-date');
+				const mealType = this.getAttribute('data-meal-type');
+				
+				saveMealPlan(recipeId, date, mealType, this);
+			}
+		});
+	});
+
+	async function saveMealPlan(recipeId, date, mealType, dropZone) {
+		try {
+			const response = await fetch('/api/meal-plans', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/x-www-form-urlencoded',
+				},
+				body: `recipeId=${recipeId}&date=${date}&mealType=${mealType}`
+			});
+
+			if (response.ok) {
+				const data = await response.json();
+				// Получаем имя рецепта из перетаскиваемого элемента
+				const recipeName = draggedElement.querySelector('.recipe-item-name').textContent;
+				addMealPlanItem(dropZone, data.id, recipeName);
+			} else {
+				const error = await response.json();
+				alert('Помилка: ' + error.message);
+			}
+		} catch (error) {
+			console.error('Error:', error);
+			alert('Помилка при збереженні');
+		}
+	}
+
+	async function deleteMealPlan(mealPlanId, button) {
+		if (!confirm('Видалити цей рецепт з плану?')) {
+			return;
+		}
+
+		try {
+			const response = await fetch(`/api/meal-plans/${mealPlanId}`, {
+				method: 'DELETE'
+			});
+
+			if (response.ok) {
+				const item = button.closest('.meal-plan-item');
+				const dropZone = item.closest('.meal-drop-zone');
+				item.remove();
+				
+				// Если зона пустая, показываем placeholder
+				if (dropZone.children.length === 0) {
+					dropZone.classList.add('empty');
+					dropZone.innerHTML = '<span>Перетягніть рецепт</span>';
+				}
+			} else {
+				alert('Помилка при видаленні');
+			}
+		} catch (error) {
+			console.error('Error:', error);
+			alert('Помилка при видаленні');
+		}
+	}
+
+	// Инициализация
+	updateWeekRange();
+	initializeMealPlans();
+</script>
+</body>
+</html>
+

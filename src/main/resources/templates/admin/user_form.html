@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<title th:text="${isCreate} ? 'Створити користувача' : 'Редагувати користувача'">Користувач</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<header class="app-header">
+	<div class="app-brand" th:text="${isCreate} ? 'Створити користувача' : 'Редагувати користувача'">Користувач</div>
+	<div class="nav-actions">
+		<a class="btn btn-soft" th:href="@{/admin/users}">Повернутися до списку</a>
+	</div>
+</header>
+<main class="container">
+	<section class="card narrow">
+		<form th:action="${isCreate} ? @{/admin/users} : @{'/admin/users/' + ${user.id}}" method="post" th:object="${user}">
+			<div class="form-field">
+				<label for="username">Логін</label>
+				<input class="input-control" type="text" id="username" th:field="*{username}" required minlength="3" maxlength="100">
+				<div class="error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}">Invalid</div>
+			</div>
+
+			<div class="form-field">
+				<label for="password">Пароль</label>
+				<input class="input-control" type="password" id="password" th:field="*{password}" th:attr="required=${isCreate}" autocomplete="new-password">
+				<span class="help-text" th:text="${isCreate} ? '' : 'Залиш порожнім, якщо пароль не потрібно змінювати'"></span>
+				<div class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Invalid</div>
+			</div>
+
+			<div class="form-field">
+				<label for="role">Роль</label>
+				<select class="input-control" id="role" th:field="*{role}">
+					<option value="USER">USER</option>
+					<option value="ADMIN">ADMIN</option>
+				</select>
+			</div>
+
+			<div class="checkbox-field">
+				<input type="checkbox" id="enabled" th:field="*{enabled}">
+				<label for="enabled" style="margin: 0;">Активний</label>
+			</div>
+
+			<div class="form-actions">
+				<button class="btn btn-primary" type="submit" th:text="${isCreate} ? 'Створити' : 'Зберегти'">Зберегти</button>
+				<a class="btn btn-soft" th:href="@{/admin/users}">Скасувати</a>
+			</div>
+		</form>
+	</section>
+</main>
+</body>
+</html>
+
+

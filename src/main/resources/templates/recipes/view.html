@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<title th:text="${recipe.name}">Рецепт</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<style>
+		body { font-family: Arial, sans-serif; margin:0; padding:0; background:#f7fafc; }
+		header { padding:16px 24px; background:#2d3748; color:#fff; display:flex; justify-content:space-between; align-items:center;}
+		main { padding:24px; max-width:900px; margin:0 auto; background:#fff; min-height:calc(100vh - 64px); }
+		section { margin-top:24px; }
+		ul { padding-left:18px; }
+		.badge { background:#edf2f7; padding:4px 8px; border-radius:6px; color:#2d3748; }
+	</style>
+</head>
+<body>
+<header>
+	<div>
+		<strong th:text="${recipe.name}">Назва рецепта</strong>
+		<span class="badge" th:text="${#temporals.format(recipe.createdAt, 'dd MMM yyyy HH:mm')}">Дата</span>
+	</div>
+	<nav>
+		<a th:href="@{/recipes}" style="color:#fff;">До списку</a>
+		<a th:href="@{|/recipes/${recipe.id}/edit|}" style="color:#fff; margin-left:12px;">Редагувати</a>
+	</nav>
+</header>
+<main>
+	<section>
+		<h3>Короткий опис</h3>
+		<p th:text="${recipe.description ?: '—'}">Опис</p>
+	</section>
+	<section>
+		<h3>Інгредієнти</h3>
+		<ul>
+			<li th:each="ingredient : ${recipe.ingredients}"
+			    th:text="${ingredient.quantity != null && !ingredient.quantity.isBlank() ? ingredient.name + ' — ' + ingredient.quantity : ingredient.name}">
+				Інгредієнт
+			</li>
+		</ul>
+		<p th:if="${recipe.ingredients.isEmpty()}">Інгредієнтів не додано.</p>
+	</section>
+	<section>
+		<h3>Інструкції</h3>
+		<p th:if="${recipe.instructions != null && !recipe.instructions.isBlank()}"
+		   th:text="${recipe.instructions}">Текст</p>
+		<p th:unless="${recipe.instructions != null && !recipe.instructions.isBlank()}">Інструкції поки відсутні.</p>
+	</section>
+</main>
+</body>
+</html>
+
+

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<title th:text="${isCreate} ? 'Новий рецепт' : 'Редагування рецепта'">Рецепт</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<style>
+		body { font-family: Arial, sans-serif; margin:0; padding:0; background:#f7fafc; }
+		header { padding:16px 24px; background:#2d3748; color:#fff; display:flex; justify-content:space-between; align-items:center;}
+		main { padding:24px; max-width:900px; margin:0 auto; background:#fff; min-height:calc(100vh - 64px); }
+		label { display:block; margin-top:12px; font-weight:bold; }
+		input[type="text"], textarea { width:100%; padding:10px; margin-top:6px; border:1px solid #cbd5e0; border-radius:6px; }
+		textarea { min-height:100px; resize:vertical; }
+		.ingredients { margin-top:24px; }
+		.ingredient-row { display:flex; gap:12px; margin-bottom:12px; }
+		.ingredient-row input { flex:1; }
+		.error { color:#e53e3e; font-size:0.9em; margin-top:4px; }
+		button[type="submit"] { margin-top:16px; padding:12px 18px; border:none; background:#3182ce; color:#fff; border-radius:6px; font-weight:bold; }
+		.actions a { margin-left:12px; }
+		.add-btn { margin-top:12px; padding:8px 12px; background:#38a169; color:#fff; border:none; border-radius:6px; cursor:pointer; }
+	</style>
+</head>
+<body>
+<header>
+	<strong th:text="${isCreate} ? 'Створити рецепт' : 'Редагувати рецепт'">Рецепт</strong>
+	<nav>
+		<a th:href="@{/recipes}" style="color:#fff;">До списку</a>
+	</nav>
+</header>
+<main>
+	<form th:action="${isCreate} ? @{/recipes} : @{'/recipes/' + ${recipe.id}}" method="post" th:object="${recipe}">
+		<label for="name">Назва</label>
+		<input type="text" id="name" th:field="*{name}" required>
+		<div class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Invalid</div>
+
+		<label for="description">Короткий опис</label>
+		<textarea id="description" th:field="*{description}" placeholder="Коротко про рецепт"></textarea>
+		<div class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Invalid</div>
+
+		<label for="instructions">Інструкції</label>
+		<textarea id="instructions" th:field="*{instructions}" placeholder="Опиши кроки приготування"></textarea>
+		<div class="error" th:if="${#fields.hasErrors('instructions')}" th:errors="*{instructions}">Invalid</div>
+
+		<div class="ingredients">
+			<h3>Інгредієнти</h3>
+			<div id="ingredients-container">
+				<div th:each="ingredient, iterStat : *{ingredients}" class="ingredient-row">
+					<div style="flex:2;">
+						<label th:for="${'ingredients[' + iterStat.index + '].name'}">Назва</label>
+						<input type="text" th:field="*{ingredients[__${iterStat.index}__].name}" placeholder="Напр. Куряче філе">
+						<div class="error" th:if="${#fields.hasErrors('ingredients[' + iterStat.index + '].name')}"
+						     th:errors="*{ingredients[__${iterStat.index}__].name}">Invalid</div>
+					</div>
+					<div style="flex:1;">
+						<label th:for="${'ingredients[' + iterStat.index + '].quantity'}">Кількість</label>
+						<input type="text" th:field="*{ingredients[__${iterStat.index}__].quantity}" placeholder="Напр. 200 г">
+					</div>
+				</div>
+			</div>
+			<button type="button" class="add-btn" onclick="addIngredient()">Додати інгредієнт</button>
+		</div>
+
+		<button type="submit" th:text="${isCreate} ? 'Створити' : 'Зберегти'">Зберегти</button>
+		<a th:href="${isCreate} ? @{/recipes} : @{'/recipes/' + ${recipe.id}}" style="margin-left:12px;">Скасувати</a>
+	</form>
+</main>
+<template id="ingredient-template">
+	<div class="ingredient-row">
+		<div style="flex:2;">
+			<label>Назва</label>
+			<input type="text" name="ingredients[#index#].name" placeholder="Напр. Куряче філе" required>
+		</div>
+		<div style="flex:1;">
+			<label>Кількість</label>
+			<input type="text" name="ingredients[#index#].quantity" placeholder="Напр. 200 г">
+		</div>
+	</div>
+</template>
+<script>
+	function addIngredient() {
+		const container = document.getElementById('ingredients-container');
+		const template = document.getElementById('ingredient-template').innerHTML;
+		const index = container.children.length;
+		const html = template.replaceAll('#index#', index);
+		const wrapper = document.createElement('div');
+		wrapper.innerHTML = html;
+		container.appendChild(wrapper.firstElementChild);
+	}
+</script>
+</body>
+</html>
+
+

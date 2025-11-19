@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+	<meta charset="UTF-8">
+	<title>Головна | Мій Планувальник Харчування</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<header class="app-header">
+	<div class="app-brand">Мій Планувальник Харчування</div>
+	<div class="nav-actions">
+		<span class="badge" sec:authentication="name">user</span>
+		<a class="btn btn-soft" th:href="@{/recipes}">Мої рецепти</a>
+		<a class="btn btn-soft" th:href="@{/recipes/new}">Створити рецепт</a>
+		<a class="btn btn-soft" th:href="@{/recipes/calendar}">Календар</a>
+		<a class="btn btn-soft" th:href="@{/recipes/shopping-list}">Список покупок</a>
+		<a class="btn btn-soft" th:href="@{/recipes/analytics}">Аналітика</a>
+		<a class="btn btn-soft" th:href="@{/admin/users}" sec:authorize="hasRole('ADMIN')">Адмін: користувачі</a>
+		<form th:action="@{/logout}" method="post" class="inline">
+			<button class="btn btn-outline" type="submit">Вийти</button>
+		</form>
+	</div>
+</header>
+<main class="container">
+	<section class="card">
+		<h2>Головна панель</h2>
+		<p class="muted-text">Керуйте рецептами, плануйте тиждень та готуйте список покупок одним кліком.</p>
+		<div class="cta-group">
+			<a class="btn btn-primary" th:href="@{/recipes}">Перейти до моїх рецептів</a>
+			<a class="btn btn-secondary" th:href="@{/recipes/new}">Додати новий рецепт</a>
+		</div>
+	</section>
+
+	<section class="card spaced">
+		<h3>Робота з рецептами</h3>
+		<p class="muted-text">Кожна дія має свій окремий простір — вибери те, що потрібно саме зараз.</p>
+		<div class="card-grid">
+			<div class="card">
+				<h4>Перегляд колекції</h4>
+				<p class="muted-text">Подивись усі рецепти, відсортуй та знайди потрібний за хвилину.</p>
+				<a class="btn btn-primary" th:href="@{/recipes}">Відкрити список</a>
+			</div>
+			<div class="card">
+				<h4>Створення та редагування</h4>
+				<p class="muted-text">Додай або онови рецепт, керуй інгредієнтами та описами.</p>
+				<a class="btn btn-secondary" th:href="@{/recipes/new}">Створити рецепт</a>
+			</div>
+			<div class="card">
+				<h4>Деталі рецепта</h4>
+				<p class="muted-text">Переглянь окремо інгредієнти, інструкції та нотатки для приготування.</p>
+				<a class="btn btn-soft" th:href="@{/recipes}">Обрати рецепт</a>
+			</div>
+			<div class="card">
+				<h4>Аналітика і статистика</h4>
+				<p class="muted-text">Відслідковуй кількість рецептів, популярні інгредієнти та прогрес.</p>
+				<a class="btn btn-soft" th:href="@{/recipes/analytics}">Переглянути дані</a>
+			</div>
+		</div>
+	</section>
+
+	<div class="cta-group mt-32">
+		<a class="btn btn-soft" th:href="@{/}">Повернутися на лендінг</a>
+	</div>
+</main>
+</body>
+</html>
+
+

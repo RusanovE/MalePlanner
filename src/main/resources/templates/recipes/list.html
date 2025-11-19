@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<title>Мої рецепти</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<style>
+		body { font-family: Arial, sans-serif; margin:0; padding:0; background:#f7fafc; }
+		header { padding:16px 24px; background:#2d3748; color:#fff; display:flex; justify-content:space-between; align-items:center;}
+		main { padding:24px; max-width:1000px; margin:0 auto; background:#fff; min-height:calc(100vh - 64px); }
+		.recipe-card { border:1px solid #e2e8f0; border-radius:8px; padding:16px; margin-bottom:16px; background:#fff; }
+		.recipe-card h3 { margin:0 0 8px 0; }
+		.recipe-card p { margin:0 0 8px 0; color:#4a5568; }
+		.actions a, .actions form { display:inline-block; margin-right:8px; }
+		.btn { display:inline-block; padding:8px 12px; border-radius:6px; text-decoration:none; font-weight:bold; }
+		.btn-primary { background:#38a169; color:#fff; }
+		.btn-outline { border:1px solid #3182ce; color:#3182ce; }
+	</style>
+</head>
+<body>
+<header>
+	<strong>Мої рецепти</strong>
+	<nav>
+		<a th:href="@{/app}" class="btn btn-outline">Назад</a>
+		<a th:href="@{/recipes/analytics}" class="btn btn-outline">Аналітика</a>
+		<a th:href="@{/recipes/new}" class="btn btn-primary">Новий рецепт</a>
+	</nav>
+</header>
+<main>
+	<div th:if="${recipes.isEmpty()}">
+		<p>Поки що немає жодного рецепта. Додай перший!</p>
+	</div>
+	<div th:each="recipe : ${recipes}" class="recipe-card">
+		<h3 th:text="${recipe.name}">Назва рецепта</h3>
+		<p th:text="${recipe.description}">Короткий опис</p>
+		<div class="actions">
+			<a th:href="@{|/recipes/${recipe.id}|}">Переглянути</a>
+			<a th:href="@{|/recipes/${recipe.id}/edit|}">Редагувати</a>
+			<form th:action="@{|/recipes/${recipe.id}/delete|}" method="post" onsubmit="return confirm('Видалити рецепт?');">
+				<button type="submit">Видалити</button>
+			</form>
+		</div>
+	</div>
+</main>
+</body>
+</html>
+
+
