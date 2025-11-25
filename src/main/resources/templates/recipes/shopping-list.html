@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+	<meta charset="UTF-8">
+	<title>Список покупок | Мій Планувальник Харчування</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" th:href="@{/css/styles.css}">
+	<style>
+		.magic-button-section {
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			border-radius: 18px;
+			padding: 32px;
+			text-align: center;
+			color: #fff;
+			margin-bottom: 32px;
+			box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+		}
+
+		.magic-button-section h2 {
+			margin: 0 0 12px 0;
+			font-size: 28px;
+			color: #fff;
+		}
+
+		.magic-button-section p {
+			margin: 0 0 24px 0;
+			opacity: 0.95;
+			font-size: 16px;
+		}
+
+		.magic-button {
+			background: #fff;
+			color: #667eea;
+			border: none;
+			padding: 16px 32px;
+			border-radius: 12px;
+			font-size: 18px;
+			font-weight: 700;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+		}
+
+		.magic-button:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+		}
+
+		.magic-button:active {
+			transform: translateY(0);
+		}
+
+		.shopping-list-card {
+			background: var(--color-surface);
+			border-radius: 18px;
+			padding: 24px;
+			box-shadow: var(--shadow-sm);
+		}
+
+		.shopping-list-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 20px;
+			padding-bottom: 16px;
+			border-bottom: 2px solid var(--color-border);
+		}
+
+		.shopping-list-header h3 {
+			margin: 0;
+			font-size: 22px;
+		}
+
+		.week-info {
+			display: flex;
+			gap: 12px;
+			align-items: center;
+		}
+
+		.week-info span {
+			font-weight: 600;
+			color: var(--color-muted);
+		}
+
+		.shopping-list-items {
+			display: grid;
+			gap: 12px;
+		}
+
+		.shopping-item {
+			background: #f7fafc;
+			border: 1px solid var(--color-border);
+			border-radius: 10px;
+			padding: 16px;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			transition: all 0.2s ease;
+		}
+
+		.shopping-item:hover {
+			background: #edf2f7;
+			border-color: var(--color-primary);
+		}
+
+		.item-name {
+			font-weight: 600;
+			font-size: 16px;
+			color: var(--color-text);
+			flex: 1;
+		}
+
+		.item-quantity {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-end;
+			gap: 4px;
+		}
+
+		.quantity-main {
+			font-weight: 600;
+			color: var(--color-primary);
+			font-size: 15px;
+		}
+
+		.quantity-details {
+			font-size: 12px;
+			color: var(--color-muted);
+		}
+
+		.empty-state {
+			text-align: center;
+			padding: 48px 24px;
+			color: var(--color-muted);
+		}
+
+		.empty-state-icon {
+			font-size: 64px;
+			margin-bottom: 16px;
+		}
+
+		.empty-state h4 {
+			margin: 0 0 8px 0;
+			font-size: 20px;
+		}
+
+		.empty-state p {
+			margin: 0 0 24px 0;
+			font-size: 14px;
+		}
+
+		.stats-info {
+			background: rgba(49, 130, 206, 0.08);
+			border-radius: 10px;
+			padding: 16px;
+			margin-bottom: 24px;
+			display: flex;
+			gap: 24px;
+			flex-wrap: wrap;
+		}
+
+		.stat-item {
+			display: flex;
+			flex-direction: column;
+			gap: 4px;
+		}
+
+		.stat-label {
+			font-size: 12px;
+			color: var(--color-muted);
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+		}
+
+		.stat-value {
+			font-size: 20px;
+			font-weight: 700;
+			color: var(--color-primary);
+		}
+	</style>
+</head>
+<body>
+<header class="app-header">
+	<div class="app-brand">Список покупок</div>
+	<div class="nav-actions">
+		<a class="btn btn-soft" th:href="@{/app}">До головної</a>
+		<a class="btn btn-soft" th:href="@{/recipes/calendar}">Календар</a>
+		<form th:action="@{/logout}" method="post" class="inline">
+			<button class="btn btn-outline" type="submit">Вийти</button>
+		</form>
+	</div>
+</header>
+
+<main class="container">
+	<div class="magic-button-section">
+		<h2>✨ Кнопка-магія ✨</h2>
+		<p>Автоматично збери всі інгредієнти з рецептів, запланованих на тиждень</p>
+		<button class="magic-button" onclick="recalculateShoppingList()">
+			🔄 Перерахувати список
+		</button>
+	</div>
+
+	<div class="shopping-list-card">
+		<div class="shopping-list-header">
+			<h3>Список покупок на тиждень</h3>
+			<div class="week-info">
+				<span id="week-range"></span>
+				<button class="btn btn-soft" onclick="changeWeek(-1)">←</button>
+				<button class="btn btn-soft" onclick="changeWeek(1)">→</button>
+				<button class="btn btn-primary" onclick="goToCurrentWeek()">Сьогодні</button>
+			</div>
+		</div>
+
+		<div th:if="${mealPlans != null and !mealPlans.isEmpty()}" class="stats-info">
+			<div class="stat-item">
+				<div class="stat-label">Рецептів у плані</div>
+				<div class="stat-value" th:text="${#lists.size(mealPlans)}">0</div>
+			</div>
+			<div class="stat-item">
+				<div class="stat-label">Унікальних інгредієнтів</div>
+				<div class="stat-value" th:text="${#lists.size(shoppingList)}">0</div>
+			</div>
+		</div>
+
+		<div th:if="${shoppingList == null or shoppingList.isEmpty()}" class="empty-state">
+			<div class="empty-state-icon">🛒</div>
+			<h4>Список покупок порожній</h4>
+			<p>Додай рецепти в календар, щоб згенерувати список покупок</p>
+			<a class="btn btn-primary" th:href="@{/recipes/calendar}">Перейти до календаря</a>
+		</div>
+
+		<div th:if="${shoppingList != null and !shoppingList.isEmpty()}" class="shopping-list-items">
+			<div th:each="item : ${shoppingList}" class="shopping-item">
+				<div class="item-name" th:text="${item.ingredientName}">Інгредієнт</div>
+				<div class="item-quantity">
+					<div class="quantity-main" th:if="${item.combinedQuantity != null}" th:text="${item.combinedQuantity}">
+						Кількість
+					</div>
+					<div class="quantity-main" th:if="${item.combinedQuantity == null}">
+						—
+					</div>
+					<div class="quantity-details" th:if="${item.occurrenceCount > 1}">
+						(зустрічається <span th:text="${item.occurrenceCount}">1</span> раз)
+					</div>
+					<div class="quantity-details" th:if="${item.quantities != null and item.quantities.size() > 1 and item.combinedQuantity == null}">
+						<span th:each="qty, iterStat : ${item.quantities}" th:text="${qty} + (${iterStat.last} ? '' : ', ')">qty</span>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</main>
+
+<script th:inline="javascript">
+	/*<![CDATA[*/
+	const weekStartStr = /*[[${weekStart.toString()}]]*/ '';
+	/*]]>*/
+
+	let currentWeekStart = weekStartStr ? new Date(weekStartStr + 'T00:00:00') : getMonday(new Date());
+
+	function getMonday(date) {
+		const d = new Date(date);
+		const day = d.getDay();
+		const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+		return new Date(d.setDate(diff));
+	}
+
+	function formatDate(date) {
+		return date.toISOString().split('T')[0];
+	}
+
+	function formatWeekRange(start) {
+		const end = new Date(start);
+		end.setDate(start.getDate() + 6);
+		const options = { day: 'numeric', month: 'long' };
+		return start.toLocaleDateString('uk-UA', options) + ' - ' + end.toLocaleDateString('uk-UA', options);
+	}
+
+	function updateWeekRange() {
+		document.getElementById('week-range').textContent = formatWeekRange(currentWeekStart);
+	}
+
+	function changeWeek(delta) {
+		currentWeekStart = new Date(currentWeekStart);
+		currentWeekStart.setDate(currentWeekStart.getDate() + (delta * 7));
+		loadShoppingList();
+	}
+
+	function goToCurrentWeek() {
+		currentWeekStart = getMonday(new Date());
+		loadShoppingList();
+	}
+
+	function loadShoppingList() {
+		window.location.href = '/recipes/shopping-list?weekStart=' + formatDate(currentWeekStart);
+	}
+
+	function recalculateShoppingList() {
+		loadShoppingList();
+	}
+
+	updateWeekRange();
+</script>
+</body>
+</html>
+
+
+

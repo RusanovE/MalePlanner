@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<title>Адмін • Користувачі</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<header class="app-header">
+	<div class="app-brand">Адмін • Користувачі</div>
+	<div class="nav-actions">
+		<a class="btn btn-soft" th:href="@{/app}">До застосунку</a>
+		<form th:action="@{/logout}" method="post" class="inline">
+			<button class="btn btn-outline" type="submit">Вийти</button>
+		</form>
+	</div>
+</header>
+<main class="container">
+	<div class="cta-group mb-20">
+		<a class="btn btn-primary" th:href="@{/admin/users/new}">Створити користувача</a>
+	</div>
+
+	<div class="table-card">
+		<table class="table">
+			<thead>
+			<tr>
+				<th>ID</th>
+				<th>Логін</th>
+				<th>Роль</th>
+				<th>Статус</th>
+				<th>Дії</th>
+			</tr>
+			</thead>
+			<tbody>
+			<tr th:each="u : ${users}">
+				<td th:text="${u.id}">1</td>
+				<td th:text="${u.username}">user</td>
+				<td th:text="${u.role}">USER</td>
+				<td>
+					<span class="tag" th:text="${u.enabled ? 'активний' : 'деактивований'}">активний</span>
+				</td>
+				<td class="actions">
+					<a class="btn btn-soft" th:href="@{|/admin/users/${u.id}/edit|}">Редагувати</a>
+					<form th:action="@{|/admin/users/${u.id}/delete|}" method="post" class="inline"
+					      onsubmit="return confirm('Видалити користувача?');">
+						<button class="btn btn-danger" type="submit">Видалити</button>
+					</form>
+				</td>
+			</tr>
+			</tbody>
+		</table>
+	</div>
+</main>
+</body>
+</html>
+
+

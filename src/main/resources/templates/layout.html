@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+      th:fragment="layout">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" th:href="@{/css/styles.css}">
+	<script src="https://unpkg.com/htmx.org@1.9.10"></script>
+	<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+	<title th:text="${title} ?: 'Мій Планувальник Харчування'">Мій Планувальник Харчування</title>
+</head>
+<body>
+	<header class="app-header">
+		<div class="app-brand">Мій Планувальник Харчування</div>
+		<div class="nav-actions">
+			<span class="badge" sec:authentication="name">user</span>
+			<a class="btn btn-soft" th:href="@{/app}">Головна</a>
+			<a class="btn btn-soft" th:href="@{/recipes}">Мої рецепти</a>
+			<a class="btn btn-soft" th:href="@{/recipes/new}">Створити рецепт</a>
+			<a class="btn btn-soft" th:href="@{/recipes/calendar}">Календар</a>
+			<a class="btn btn-soft" th:href="@{/recipes/shopping-list}">Список покупок</a>
+			<a class="btn btn-soft" th:href="@{/recipes/analytics}">Аналітика</a>
+			<a class="btn btn-soft" th:href="@{/admin/users}" sec:authorize="hasRole('ADMIN')">Адмін: користувачі</a>
+			<form th:action="@{/logout}" method="post" class="inline">
+				<button class="btn btn-outline" type="submit">Вийти</button>
+			</form>
+		</div>
+	</header>
+	<main class="container" th:replace="${content}">
+	</main>
+</body>
+</html>
+

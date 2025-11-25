@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+	<meta charset="UTF-8">
+	<title th:text="${isCreate} ? 'Новий рецепт' : 'Редагування рецепта'">Рецепт</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" th:href="@{/css/styles.css}">
+	<style>
+		.ingredients-section {
+			margin-top: 32px;
+		}
+		.ingredient-row {
+			display: grid;
+			grid-template-columns: 2fr 1fr;
+			gap: 16px;
+			margin-bottom: 16px;
+			align-items: end;
+		}
+		.add-ingredient-btn {
+			margin-top: 12px;
+		}
+		.form-actions {
+			display: flex;
+			gap: 12px;
+			margin-top: 32px;
+			flex-wrap: wrap;
+		}
+	</style>
+</head>
+<body>
+<header class="app-header">
+	<div class="app-brand">Мій Планувальник Харчування</div>
+	<div class="nav-actions">
+		<span class="badge" sec:authentication="name">user</span>
+		<a class="btn btn-soft" th:href="@{/app}">Головна</a>
+		<a class="btn btn-soft" th:href="@{/recipes}">Мої рецепти</a>
+		<a class="btn btn-soft" th:href="@{/recipes/new}">Створити рецепт</a>
+		<a class="btn btn-soft" th:href="@{/recipes/calendar}">Календар</a>
+		<a class="btn btn-soft" th:href="@{/recipes/shopping-list}">Список покупок</a>
+		<a class="btn btn-soft" th:href="@{/recipes/analytics}">Аналітика</a>
+		<a class="btn btn-soft" th:href="@{/admin/users}" sec:authorize="hasRole('ADMIN')">Адмін: користувачі</a>
+		<form th:action="@{/logout}" method="post" class="inline">
+			<button class="btn btn-outline" type="submit">Вийти</button>
+		</form>
+	</div>
+</header>
+<main class="container">
+	<div class="form-card">
+		<h2 th:text="${isCreate} ? 'Створити новий рецепт' : 'Редагувати рецепт'">Рецепт</h2>
+		
+		<form th:action="${isCreate} ? @{/recipes} : @{'/recipes/' + ${recipe.id}}" method="post" th:object="${recipe}">
+			<div class="form-field">
+				<label for="name">Назва</label>
+				<input type="text" id="name" class="input-control" th:field="*{name}" required>
+				<div class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Invalid</div>
+			</div>
+
+			<div class="form-field">
+				<label for="description">Короткий опис</label>
+				<textarea id="description" class="input-control" th:field="*{description}" placeholder="Коротко про рецепт" rows="3"></textarea>
+				<div class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Invalid</div>
+			</div>
+
+			<div class="form-field">
+				<label for="instructions">Інструкції</label>
+				<textarea id="instructions" class="input-control" th:field="*{instructions}" placeholder="Опиши кроки приготування" rows="6"></textarea>
+				<div class="error" th:if="${#fields.hasErrors('instructions')}" th:errors="*{instructions}">Invalid</div>
+			</div>
+
+			<div class="ingredients-section">
+				<h3>Інгредієнти</h3>
+				<div id="ingredients-container">
+					<div th:each="ingredient, iterStat : *{ingredients}" class="ingredient-row">
+						<div class="form-field">
+							<label th:for="${'ingredients[' + iterStat.index + '].name'}">Назва</label>
+							<input type="text" class="input-control" th:field="*{ingredients[__${iterStat.index}__].name}" placeholder="Напр. Куряче філе">
+							<div class="error" th:if="${#fields.hasErrors('ingredients[' + iterStat.index + '].name')}"
+							     th:errors="*{ingredients[__${iterStat.index}__].name}">Invalid</div>
+						</div>
+						<div class="form-field">
+							<label th:for="${'ingredients[' + iterStat.index + '].quantity'}">Кількість</label>
+							<input type="text" class="input-control" th:field="*{ingredients[__${iterStat.index}__].quantity}" placeholder="Напр. 200 г">
+						</div>
+					</div>
+				</div>
+				<button type="button" class="btn btn-secondary add-ingredient-btn" onclick="addIngredient()">Додати інгредієнт</button>
+			</div>
+
+			<div class="form-actions">
+				<button type="submit" class="btn btn-primary" th:text="${isCreate} ? 'Створити рецепт' : 'Зберегти зміни'">Зберегти</button>
+				<a class="btn btn-soft" th:href="${isCreate} ? @{/recipes} : @{'/recipes/' + ${recipe.id}}">Скасувати</a>
+				<a class="btn btn-soft" th:href="@{/recipes}">До списку рецептів</a>
+			</div>
+		</form>
+	</div>
+</main>
+<template id="ingredient-template">
+	<div class="ingredient-row">
+		<div class="form-field">
+			<label>Назва</label>
+			<input type="text" class="input-control" name="ingredients[#index#].name" placeholder="Напр. Куряче філе" required>
+		</div>
+		<div class="form-field">
+			<label>Кількість</label>
+			<input type="text" class="input-control" name="ingredients[#index#].quantity" placeholder="Напр. 200 г">
+		</div>
+	</div>
+</template>
+<script>
+	function addIngredient() {
+		const container = document.getElementById('ingredients-container');
+		const template = document.getElementById('ingredient-template').innerHTML;
+		const index = container.children.length;
+		const html = template.replaceAll('#index#', index);
+		const wrapper = document.createElement('div');
+		wrapper.innerHTML = html;
+		container.appendChild(wrapper.firstElementChild);
+	}
+</script>
+</body>
+</html>
+
+
